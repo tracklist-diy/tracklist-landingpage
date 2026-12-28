@@ -1,6 +1,6 @@
 const express = require('express');
-const cors = require('cors');
 const path = require('path');
+const { checkBotId } = require('botid/server');
 require('dotenv').config();
 
 const mailchimp = require('@mailchimp/mailchimp_marketing');
@@ -15,7 +15,6 @@ mailchimp.setConfig({
 });
 
 // Middleware
-app.use(cors());
 app.use(express.json());
 
 // Serve static files from public directory
@@ -61,6 +60,23 @@ app.get('/sxsw', (req, res) => {
 
 // Subscribe endpoint
 app.post('/api/subscribe', async (req, res) => {
+  // Refuse bots before anything reaches Mailchimp (see client/botid.js)
+  try {
+    const { isBot } = await checkBotId();
+    if (isBot) {
+      return res.status(403).json({
+        success: false,
+        error: "We couldn't confirm you're human. Please reload the page, turn off any ad blocker, and try again."
+      });
+    }
+  } catch (error) {
+    console.error('Bot check failed:', error.message);
+    return res.status(503).json({
+      success: false,
+      error: 'Sign up is unavailable right now. Please try again later.'
+    });
+  }
+
   const { name, email } = req.body;
 
   // Basic validation

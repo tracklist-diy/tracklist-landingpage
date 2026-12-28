@@ -73,6 +73,8 @@ npm run dev
 - Make sure the audience exists and is active
 
 ## Security Notes
+- Sign ups are checked by [Vercel BotID](https://vercel.com/docs/botid), which only works on Vercel. Locally, everyone passes.
+- After changing `client/botid.js`, run `npm run build:botid` and commit `public/botid.js`.
 - API credentials are stored securely in `.env`
 - All API calls happen server-side
 - Frontend never sees sensitive credentials
